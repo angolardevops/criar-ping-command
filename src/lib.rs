@@ -161,7 +161,12 @@ impl Pinger {
     /// # Returns
     /// * `Ok(Reply)` - the answer and its round-trip time
     /// * `Err(io::Error)` - `TimedOut` when nothing came back in time, or the socket error
-    pub fn send_ping(&self, addr: Ipv4Addr, seq: u16, timeout: Duration) -> Result<Reply, io::Error> {
+    pub fn send_ping(
+        &self,
+        addr: Ipv4Addr,
+        seq: u16,
+        timeout: Duration,
+    ) -> Result<Reply, io::Error> {
         let packet = echo_request(self.id, seq);
         let target = SocketAddr::new(IpAddr::V4(addr), 0);
 
@@ -177,7 +182,12 @@ impl Pinger {
             self.socket.set_read_timeout(Some(left))?;
             let (n, from) = match self.socket.recv_from(&mut buf) {
                 Ok(r) => r,
-                Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
+                Err(e)
+                    if matches!(
+                        e.kind(),
+                        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                    ) =>
+                {
                     return Err(io::Error::new(io::ErrorKind::TimedOut, "request timeout"));
                 }
                 Err(e) => return Err(e),
@@ -187,7 +197,11 @@ impl Pinger {
                 continue;
             }
             if let Some((bytes, ttl)) = parse_reply(&buf[..n], seq) {
-                return Ok(Reply { bytes, ttl, rtt: sent.elapsed() });
+                return Ok(Reply {
+                    bytes,
+                    ttl,
+                    rtt: sent.elapsed(),
+                });
             }
         }
     }
@@ -248,7 +262,10 @@ pub fn ping(host: &str, count: u32, timeout: Duration) -> Result<Stats, io::Erro
         stats.loss_percent()
     );
     if let Some((min, avg, max)) = stats.min_avg_max_ms() {
-        println!("round-trip min/avg/max = {:.3}/{:.3}/{:.3} ms", min, avg, max);
+        println!(
+            "round-trip min/avg/max = {:.3}/{:.3}/{:.3} ms",
+            min, avg, max
+        );
     }
 
     Ok(stats)
@@ -285,7 +302,9 @@ mod tests {
         icmp[0] = ECHO_REPLY;
         assert_eq!(parse_reply(&icmp, 3), Some((64, None)));
         assert_eq!(parse_reply(&icmp, 4), None); // another sequence
-        let mut ip = vec![0x45, 0, 0, 0, 0, 0, 0, 0, 57, 1, 0, 0, 127, 0, 0, 1, 127, 0, 0, 1];
+        let mut ip = vec![
+            0x45, 0, 0, 0, 0, 0, 0, 0, 57, 1, 0, 0, 127, 0, 0, 1, 127, 0, 0, 1,
+        ];
         ip.extend_from_slice(&icmp);
         assert_eq!(parse_reply(&ip, 3), Some((64, Some(57))));
     }
@@ -295,7 +314,11 @@ mod tests {
         let s = Stats {
             transmitted: 4,
             received: 3,
-            rtts: vec![Duration::from_millis(1), Duration::from_millis(2), Duration::from_millis(3)],
+            rtts: vec![
+                Duration::from_millis(1),
+                Duration::from_millis(2),
+                Duration::from_millis(3),
+            ],
         };
         assert_eq!(s.loss_percent(), 25.0);
         let (min, avg, max) = s.min_avg_max_ms().unwrap();

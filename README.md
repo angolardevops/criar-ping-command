@@ -1,5 +1,7 @@
 # criar-ping-command
 
+[![CI](https://github.com/angolardevops/criar-ping-command/actions/workflows/ci.yml/badge.svg)](https://github.com/angolardevops/criar-ping-command/actions/workflows/ci.yml)
+
 O comando `ping` escrito em Rust: envia pedidos ICMP echo a um host e mostra quanto tempo cada resposta demora a voltar,
 com o resumo no fim, como o `ping` do sistema.
 
