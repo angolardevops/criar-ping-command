@@ -1,0 +1,260 @@
+{
+  "title": "Ping Utility Rust Project",
+  "summary": "",
+  "epics": [
+    {
+      "id": "EPIC-1",
+      "title": "Core Ping Functionality",
+      "description": "Network connectivity testing via UDP socket"
+    },
+    {
+      "id": "EPIC-2",
+      "title": "CLI Improvements",
+      "description": "User experience enhancements for the command-line interface"
+    },
+    {
+      "id": "EPIC-3",
+      "title": "Testing & Quality",
+      "description": "Comprehensive test coverage and quality improvements"
+    },
+    {
+      "id": "EPIC-4",
+      "title": "Documentation",
+      "description": "Project documentation and user guides"
+    }
+  ],
+  "issues": [
+    {
+      "ref": "P1",
+      "title": "Core: Ping utility with host, count, and timeout parameters",
+      "kind": "story",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-1",
+      "storyAs": "Network administrator",
+      "storyWant": "to test network connectivity from the command line",
+      "storySo": "they can verify if a host is reachable and measure response times",
+      "description": "",
+      "acceptance": [
+        "Dado que o comando é invocado sem argumentos, Quando executado, Então exibe usage help e termina com código de erro",
+        "Dado um host válido, um número de pings e um timeout, Quando ping(host,count,timeout) é chamado, Então envia pacotes UDP e retorna resultados de round-trip time",
+        "Dado um número de pings inválido (zero ou negativo), Quando executado, Então exibe erro e termina com código de erro não-zero",
+        "Dado que o host não responde dentro do timeout, Quando executado, Então imprime 'network unreachable' e trata como falha parcial"
+      ],
+      "scope": [
+        "src/lib.rs",
+        "src/main.rs"
+      ],
+      "deps": [],
+      "component": "CLI",
+      "done": {
+        "files": [
+          "src/lib.rs",
+          "src/main.rs"
+        ],
+        "tests": [],
+        "note": "Funcionalidade implementada; testado com execução manual"
+      }
+    },
+    {
+      "ref": "P2",
+      "title": "Core: Pinger struct with UDP socket binding",
+      "kind": "story",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-1",
+      "storyAs": "Network tool developer",
+      "storyWant": "to create a reusable pinger component",
+      "storySo": "they can bind to different interfaces and ports as needed",
+      "description": "",
+      "acceptance": [
+        "Dado IP e porta válidos, Quando Pinger::new(ip, port) é chamado, Então cria um socket UDP não-blockante e retorna Ok(Pinger)",
+        "Dado dados de entrada inválidos, Quando Pinger::new() é chamado, Então retorna Err(io::Error)"
+      ],
+      "scope": [
+        "src/lib.rs"
+      ],
+      "deps": [],
+      "component": "",
+      "done": {
+        "files": [
+          "src/lib.rs"
+        ],
+        "tests": [],
+        "note": "Estrutura implementada; testado com execução manual"
+      }
+    },
+    {
+      "ref": "P3",
+      "title": "Unit: Test ping to localhost (should succeed)",
+      "kind": "story",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-1",
+      "storyAs": "Developer",
+      "storyWant": "to have tests confirming correct behavior",
+      "storySo": "they can verify the ping implementation works with valid inputs",
+      "description": "Add/verify existing unit test that pings localhost and checks result.",
+      "acceptance": [
+        "Dado que o sistema está funcional, Quando test_ping_localhost() é executado, Então ping a 127.0.0.1 deve completar com sucesso",
+        "Dado a execução do teste unitário, Quando completado, Então imprime 'Ping to localhost successful'"
+      ],
+      "scope": [
+        "src/lib.rs"
+      ],
+      "deps": [],
+      "component": ""
+    },
+    {
+      "ref": "P4",
+      "title": "Unit: Test ping with invalid address (should fail gracefully)",
+      "kind": "story",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-1",
+      "storyAs": "Developer",
+      "storyWant": "to have tests confirming error behavior",
+      "storySo": "they can ensure the tool handles invalid inputs gracefully",
+      "description": "Add/verify existing unit test that verifies invalid address handling.",
+      "acceptance": [
+        "Dado uma hostname inválida, Quando test_ping_invalid_address() é executado, Então ping() retorna um erro",
+        "Dado a execução do teste unitário, Quando completado, Então assert!(result.is_err()) passa sem pânico"
+      ],
+      "scope": [
+        "src/lib.rs"
+      ],
+      "deps": [],
+      "component": ""
+    },
+    {
+      "ref": "P5",
+      "title": "CLI: Improve argument parsing with clear error messages",
+      "kind": "task",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-2",
+      "storyAs": "",
+      "storyWant": "",
+      "storySo": "",
+      "description": "Enhance the help text and error messages when invalid arguments are provided. Currently usage is printed but could be improved with better examples.",
+      "acceptance": [
+        "Dado que o utilizador executa sem argumentos, Quando executado, Então exibe usage com exemplos claros (ex: ./ping example.com)",
+        "Dado um número de pings inválido, Quando executado, Then mostra erro específico como 'Invalid count' com exemplo de valor correto",
+        "Dado um timeout inválido, Quando executado, Then mostra erro específico como 'Invalid timeout'"
+      ],
+      "scope": [
+        "src/main.rs"
+      ],
+      "deps": [
+        "P1"
+      ],
+      "component": "CLI"
+    },
+    {
+      "ref": "P6",
+      "title": "CLI: Add --help flag support",
+      "kind": "story",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-2",
+      "storyAs": "User",
+      "storyWant": "to request help documentation",
+      "storySo": "they can discover available options without guessing",
+      "description": "",
+      "acceptance": [
+        "Dado o argumento --help, Quando executado, Então exibe usage information e termina com código 0 (sucesso)",
+        "Dado que --help é usado em vez de argumentos válidos, Quando executado, Then ajuda a entender como usar o comando"
+      ],
+      "scope": [
+        "src/main.rs"
+      ],
+      "deps": [],
+      "component": "CLI"
+    },
+    {
+      "ref": "P7",
+      "title": "Test: Add integration test with network validation",
+      "kind": "task",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-3",
+      "storyAs": "",
+      "storyWant": "",
+      "storySo": "",
+      "description": "Create a new integration test file in tests/ directory to validate end-to-end functionality.",
+      "acceptance": [
+        "Dado que o binário ping existe, Quando run_tests é executado, Então todos os testes devem passar (cargo test deve terminar com código 0)",
+        "Dado novos testes de integração, Quando completados, Then cobrem cenários reais de uso do comando"
+      ],
+      "scope": [
+        "tests/integration_test.rs"
+      ],
+      "deps": [],
+      "component": "CLI"
+    },
+    {
+      "ref": "P8",
+      "title": "Quality: Run cargo clippy to check for warnings and potential issues",
+      "kind": "task",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-3",
+      "storyAs": "",
+      "storyWant": "",
+      "storySo": "",
+      "description": "Run `cargo clippy --all-targets` and fix any lint warnings. Currently not verified if the code passes clippy checks.",
+      "acceptance": [
+        "Dado o comando cargo clippy, Quando executado em todos os alvos, Então não deve haver erros (warnings podem ser tratados separadamente)",
+        "Dado warnings de clippy, Quando encontrados, Then são corrigidos para limpar o build"
+      ],
+      "scope": [
+        "src/lib.rs",
+        "src/main.rs"
+      ],
+      "deps": [],
+      "component": ""
+    },
+    {
+      "ref": "P9",
+      "title": "Docs: Create README.md with usage instructions",
+      "kind": "task",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-4",
+      "storyAs": "",
+      "storyWant": "",
+      "storySo": "",
+      "description": "Create a README file with project description, installation instructions, and usage examples.",
+      "acceptance": [
+        "Dado que o ficheiro README.md é criado, Quando aberto, Então contém descrição do projecto, requisitos, e exemplos de uso",
+        "Dado exemplos na documentação, Quando um utilizador lê o README, Then sabe como executar ping com parâmetros básicos"
+      ],
+      "scope": [
+        "README.md"
+      ],
+      "deps": [],
+      "component": ""
+    },
+    {
+      "ref": "P10",
+      "title": "Docs: Add documentation to lib.rs (doc comments)",
+      "kind": "task",
+      "priority": "medium",
+      "points": null,
+      "epic": "EPIC-4",
+      "storyAs": "",
+      "storyWant": "",
+      "storySo": "",
+      "description": "Add or improve Rust doc comments on functions and public API.",
+      "acceptance": [
+        "Dado funções públicas em src/lib.rs, Quando documentadas com ///, Then rustdoc gera documentação adequada",
+        "Dado que os comentários existem, Quando consultados, Então explicam parâmetros, comportamento e exemplos de uso"
+      ],
+      "scope": [
+        "src/lib.rs"
+      ],
+      "deps": [],
+      "component": ""
+    }
+  ]
+}
