@@ -78,3 +78,7 @@ cargo test
 
 Os testes cobrem o checksum, a leitura da resposta (com e sem cabeçalho IP), as estatísticas, um ping real ao
 `127.0.0.1` e um host que não existe.
+
+## Licença
+
+[MIT](LICENSE).
