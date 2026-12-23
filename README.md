@@ -38,6 +38,14 @@ ping <host> [count] [timeout]
 | `count` | quantos pedidos enviar | 1 |
 | `timeout` | quantos segundos esperar por cada resposta | 5 |
 
+Por exemplo, três pedidos ao `one.one.one.one`, a esperar até 2 segundos por cada resposta:
+
+```bash
+ping one.one.one.one 3 2
+```
+
+`ping --help` (ou `-h`) mostra esta ajuda no terminal e sai com `0`.
+
 Entre dois pedidos espera um segundo. Um pedido sem resposta a tempo mostra `Request timeout for icmp_seq N` e o
 programa passa ao seguinte.
 
@@ -45,9 +53,9 @@ programa passa ao seguinte.
 
 | Código | Quando |
 |---|---|
-| `0` | pelo menos um pedido teve resposta |
+| `0` | pelo menos um pedido teve resposta, ou pediu-se a ajuda |
 | `2` | nenhum pedido teve resposta |
-| `1` | um erro: o host não existe, ou o socket ICMP não abriu |
+| `1` | um erro: argumentos em falta ou inválidos, o host não existe, ou o socket ICMP não abriu |
 
 ## Como funciona
 
@@ -79,7 +87,7 @@ cargo test
 ```
 
 Os testes cobrem o checksum, a leitura da resposta (com e sem cabeçalho IP), as estatísticas, um ping real ao
-`127.0.0.1` e um host que não existe.
+`127.0.0.1`, um host que não existe e o programa compilado: argumentos, ajuda, mensagens e códigos de saída.
 
 ## Licença
 
