@@ -40,13 +40,21 @@ pub struct Reply {
 /// What a run of pings measured.
 #[derive(Debug, Clone, Default)]
 pub struct Stats {
+    /// requests sent
     pub transmitted: u32,
+    /// requests that got an answer
     pub received: u32,
+    /// round-trip time of each answer, in order
     pub rtts: Vec<Duration>,
 }
 
 impl Stats {
-    /// Percentage of requests that got no answer.
+    /// Percentage of requests that got no answer (0.0 when nothing was sent).
+    ///
+    /// ```
+    /// let stats = ping::Stats { transmitted: 4, received: 3, rtts: vec![] };
+    /// assert_eq!(stats.loss_percent(), 25.0);
+    /// ```
     pub fn loss_percent(&self) -> f64 {
         if self.transmitted == 0 {
             return 0.0;
@@ -122,6 +130,13 @@ pub fn parse_reply(buf: &[u8], seq: u16) -> Option<(usize, Option<u8>)> {
 }
 
 /// The first IPv4 address of `host` (an IP or a name).
+///
+/// # Errors
+/// When the name does not resolve, or has no IPv4 address.
+///
+/// ```
+/// assert_eq!(ping::resolve("127.0.0.1").unwrap().to_string(), "127.0.0.1");
+/// ```
 pub fn resolve(host: &str) -> Result<Ipv4Addr, io::Error> {
     if let Ok(IpAddr::V4(ip)) = host.parse::<IpAddr>() {
         return Ok(ip);
@@ -143,6 +158,9 @@ pub struct Pinger {
 
 impl Pinger {
     /// Opens an unprivileged ICMP socket.
+    ///
+    /// # Errors
+    /// When the system refuses the socket; on Linux, see `net.ipv4.ping_group_range`.
     pub fn new() -> Result<Self, io::Error> {
         let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::ICMPV4)).map_err(|e| {
             io::Error::new(
@@ -207,12 +225,25 @@ impl Pinger {
     }
 }
 
-/// Ping utility function with arguments and output formatting.
+/// Pings `host` and prints each answer and the summary to stdout, like the system `ping`.
+///
+/// Waits one second between requests. A request with no answer in time is printed and counted as lost;
+/// it is not an error.
 ///
 /// # Arguments
-/// * `host` - Target host address (IP or hostname)
-/// * `count` - Number of ping packets to send
+/// * `host` - Target host address (IPv4 or hostname)
+/// * `count` - Number of ping packets to send, at least 1
 /// * `timeout` - Timeout per ping
+///
+/// # Errors
+/// When `count` is zero, `host` does not resolve, or the socket fails.
+///
+/// # Examples
+/// ```
+/// let stats = ping::ping("127.0.0.1", 1, ping::DEFAULT_TIMEOUT)?;
+/// assert_eq!(stats.received, 1);
+/// # Ok::<(), std::io::Error>(())
+/// ```
 pub fn ping(host: &str, count: u32, timeout: Duration) -> Result<Stats, io::Error> {
     if count == 0 {
         return Err(io::Error::new(
